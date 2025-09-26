@@ -1,0 +1,61 @@
+﻿using LibreHardwareMonitor.PawnIo;
+
+namespace FanControl.GPDPlugin
+{
+    public class EcRam
+    {
+        private readonly PawnIo _pawnIo = PawnIo.LoadModuleFromResource(typeof(PawnIo).Assembly, $"{nameof(LibreHardwareMonitor)}.Resources.PawnIO.LpcIO.bin");
+
+        public void Close() => _pawnIo.Close();
+
+        public void SelectSlot(int slot)
+        {
+            _pawnIo.Execute("ioctl_select_slot", [slot], 0);
+        }
+
+        public byte ReadByte(ushort port)
+        {
+            SuperIoWriteByte(0x2E, 0x11);
+            SuperIoWriteByte(0x2F, (byte)((port >> 8) & 0xFF));
+            SuperIoWriteByte(0x2E, 0x10);
+            SuperIoWriteByte(0x2F, (byte)(port & 0xFF));
+            SuperIoWriteByte(0x2E, 0x12);
+            return SuperIoReadByte(0x2F);
+        }
+
+        public ushort ReadWord(ushort port)
+        {
+            SuperIoWriteByte(0x2E, 0x11);
+            SuperIoWriteByte(0x2F, (byte)((port >> 8) & 0xFF));
+            SuperIoWriteByte(0x2E, 0x10);
+            SuperIoWriteByte(0x2F, (byte)(port & 0xFF));
+            SuperIoWriteByte(0x2E, 0x12);
+            return SuperIoReadWord(0x2F);
+        }
+
+        public void WriteByte(ushort port, byte value)
+        {
+            SuperIoWriteByte(0x2E, 0x11);
+            SuperIoWriteByte(0x2F, (byte)((port >> 8) & 0xFF));
+            SuperIoWriteByte(0x2E, 0x10);
+            SuperIoWriteByte(0x2F, (byte)(port & 0xFF));
+            SuperIoWriteByte(0x2E, 0x12);
+            SuperIoWriteByte(0x2F, value);
+        }
+
+        public byte SuperIoReadByte(byte register)
+        {
+            return (byte)_pawnIo.Execute("ioctl_superio_inb", [register], 1)[0];
+        }
+
+        public ushort SuperIoReadWord(byte register)
+        {
+            return (ushort)_pawnIo.Execute("ioctl_superio_inw", [register], 1)[0];
+        }
+
+        public void SuperIoWriteByte(byte register, byte value)
+        {
+            _pawnIo.Execute("ioctl_superio_outb", [register, value], 0);
+        }
+    }
+}
