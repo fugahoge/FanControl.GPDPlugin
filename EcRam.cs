@@ -1,11 +1,12 @@
 ﻿using LibreHardwareMonitor.PawnIo;
+using System.Reflection;
 
 namespace FanControl.GPDPlugin
 {
     public class EcRam
     {
-        private readonly PawnIo _pawnIo = PawnIo.LoadModuleFromResource(typeof(PawnIo).Assembly, $"{nameof(LibreHardwareMonitor)}.Resources.PawnIO.LpcIO.bin");
-
+        private readonly PawnIo _pawnIo = typeof(PawnIo).GetMethod("LoadModuleFromResource", BindingFlags.NonPublic | BindingFlags.Static)
+            .Invoke(null, [typeof(PawnIo).Assembly, $"{nameof(LibreHardwareMonitor)}.Resources.PawnIO.LpcIO.bin"]) as PawnIo;
         public void Close() => _pawnIo.Close();
 
         public void SelectSlot(int slot)
