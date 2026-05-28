@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Platforms>x64</Platforms>
+    <PublishDir>publish</PublishDir>
   </PropertyGroup>
 
   <ItemGroup>
