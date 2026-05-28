@@ -5,9 +5,11 @@ namespace FanControl.GPDPlugin
 {
     public class EcRam
     {
-        private readonly PawnIo _pawnIo = typeof(PawnIo).GetMethod("LoadModuleFromResource", BindingFlags.NonPublic | BindingFlags.Static)
-            .Invoke(null, [typeof(PawnIo).Assembly, $"{nameof(LibreHardwareMonitor)}.Resources.PawnIO.LpcIO.bin"]) as PawnIo;
-        private readonly object _lock = new();
+        private static readonly MethodInfo LoadModuleFromResourceMethod = typeof(PawnIo).GetMethod("LoadModuleFromResource", BindingFlags.NonPublic | BindingFlags.Static)
+            ?? throw new InvalidOperationException("PawnIo.LoadModuleFromResource method not found.");
+        private readonly PawnIo _pawnIo = LoadModuleFromResourceMethod
+            .Invoke(null, [typeof(PawnIo).Assembly, $"{nameof(LibreHardwareMonitor)}.Resources.PawnIo.LpcIO.bin"]) as PawnIo
+            ?? throw new InvalidOperationException("PawnIo initialization failed.");
         public void Close() => _pawnIo.Close();
 
         public void SelectSlot(int slot)
@@ -32,15 +34,12 @@ namespace FanControl.GPDPlugin
 
         public byte ReadByte2E2F(ushort port)
         {
-            lock (_lock)
-            {
-                SuperIoWriteByte(0x2E, 0x11);
-                SuperIoWriteByte(0x2F, (byte)((port >> 8) & 0xFF));
-                SuperIoWriteByte(0x2E, 0x10);
-                SuperIoWriteByte(0x2F, (byte)(port & 0xFF));
-                SuperIoWriteByte(0x2E, 0x12);
-                return SuperIoReadByte(0x2F);
-            }
+            SuperIoWriteByte(0x2E, 0x11);
+            SuperIoWriteByte(0x2F, (byte)((port >> 8) & 0xFF));
+            SuperIoWriteByte(0x2E, 0x10);
+            SuperIoWriteByte(0x2F, (byte)(port & 0xFF));
+            SuperIoWriteByte(0x2E, 0x12);
+            return SuperIoReadByte(0x2F);
         }
 
         public ushort ReadWord2E2F(ushort port)
@@ -52,28 +51,22 @@ namespace FanControl.GPDPlugin
 
         public void WriteByte2E2F(ushort port, byte value)
         {
-            lock (_lock)
-            {
-                SuperIoWriteByte(0x2E, 0x11);
-                SuperIoWriteByte(0x2F, (byte)((port >> 8) & 0xFF));
-                SuperIoWriteByte(0x2E, 0x10);
-                SuperIoWriteByte(0x2F, (byte)(port & 0xFF));
-                SuperIoWriteByte(0x2E, 0x12);
-                SuperIoWriteByte(0x2F, value);
-            }
+            SuperIoWriteByte(0x2E, 0x11);
+            SuperIoWriteByte(0x2F, (byte)((port >> 8) & 0xFF));
+            SuperIoWriteByte(0x2E, 0x10);
+            SuperIoWriteByte(0x2F, (byte)(port & 0xFF));
+            SuperIoWriteByte(0x2E, 0x12);
+            SuperIoWriteByte(0x2F, value);
         }
 
         public byte ReadByte4E4F(ushort port)
         {
-            lock (_lock)
-            {
-                SuperIoWriteByte(0x4E, 0x11);
-                SuperIoWriteByte(0x4F, (byte)((port >> 8) & 0xFF));
-                SuperIoWriteByte(0x4E, 0x10);
-                SuperIoWriteByte(0x4F, (byte)(port & 0xFF));
-                SuperIoWriteByte(0x4E, 0x12);
-                return SuperIoReadByte(0x4F);
-            }
+            SuperIoWriteByte(0x4E, 0x11);
+            SuperIoWriteByte(0x4F, (byte)((port >> 8) & 0xFF));
+            SuperIoWriteByte(0x4E, 0x10);
+            SuperIoWriteByte(0x4F, (byte)(port & 0xFF));
+            SuperIoWriteByte(0x4E, 0x12);
+            return SuperIoReadByte(0x4F);
         }
 
         public ushort ReadWord4E4F(ushort port)
@@ -85,15 +78,12 @@ namespace FanControl.GPDPlugin
 
         public void WriteByte4E4F(ushort port, byte value)
         {
-            lock (_lock)
-            {
-                SuperIoWriteByte(0x4E, 0x11);
-                SuperIoWriteByte(0x4F, (byte)((port >> 8) & 0xFF));
-                SuperIoWriteByte(0x4E, 0x10);
-                SuperIoWriteByte(0x4F, (byte)(port & 0xFF));
-                SuperIoWriteByte(0x4E, 0x12);
-                SuperIoWriteByte(0x4F, value);
-            }
+            SuperIoWriteByte(0x4E, 0x11);
+            SuperIoWriteByte(0x4F, (byte)((port >> 8) & 0xFF));
+            SuperIoWriteByte(0x4E, 0x10);
+            SuperIoWriteByte(0x4F, (byte)(port & 0xFF));
+            SuperIoWriteByte(0x4E, 0x12);
+            SuperIoWriteByte(0x4F, value);
         }
 
         public byte SuperIoReadByte(byte register)

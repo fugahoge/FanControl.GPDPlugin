@@ -70,11 +70,11 @@ namespace FanControl.GPDPlugin
 
         private void Win4InitEc()
         {
-            byte chipId = _ec.ReadByte2E2F(0x2000);
+            byte chipId = _ec.ReadByte(0x2000);
             if (chipId == 0x55)
             {
-                byte ver = _ec.ReadByte2E2F(0x1060);
-                _ec.WriteByte2E2F(0x1060, (byte)(ver | 0x80));
+                byte ver = _ec.ReadByte(0x1060);
+                _ec.WriteByte(0x1060, (byte)(ver | 0x80));
             }
         }
 
