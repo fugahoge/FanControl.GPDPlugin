@@ -16,21 +16,6 @@ namespace FanControl.GPDPlugin
 
         public byte ReadByte(ushort port)
         {
-            return ReadByte2E2F(port);
-        }
-
-        public ushort ReadWord(ushort port)
-        {
-            return ReadWord2E2F(port);
-        }
-
-        public void WriteByte(ushort port, byte value)
-        {
-            WriteByte2E2F(port, value);
-        }
-
-        public byte ReadByte2E2F(ushort port)
-        {
             SuperIoWriteByte(0x2E, 0x11);
             SuperIoWriteByte(0x2F, (byte)((port >> 8) & 0xFF));
             SuperIoWriteByte(0x2E, 0x10);
@@ -39,14 +24,17 @@ namespace FanControl.GPDPlugin
             return SuperIoReadByte(0x2F);
         }
 
-        public ushort ReadWord2E2F(ushort port)
+        public ushort ReadWord(ushort port)
         {
-            byte high = ReadByte2E2F(port);
-            byte low = ReadByte2E2F((ushort)(port + 1));
-            return (ushort)((high << 8) | low);
+            SuperIoWriteByte(0x2E, 0x11);
+            SuperIoWriteByte(0x2F, (byte)((port >> 8) & 0xFF));
+            SuperIoWriteByte(0x2E, 0x10);
+            SuperIoWriteByte(0x2F, (byte)(port & 0xFF));
+            SuperIoWriteByte(0x2E, 0x12);
+            return SuperIoReadWord(0x2F);
         }
 
-        public void WriteByte2E2F(ushort port, byte value)
+        public void WriteByte(ushort port, byte value)
         {
             SuperIoWriteByte(0x2E, 0x11);
             SuperIoWriteByte(0x2F, (byte)((port >> 8) & 0xFF));
@@ -54,33 +42,6 @@ namespace FanControl.GPDPlugin
             SuperIoWriteByte(0x2F, (byte)(port & 0xFF));
             SuperIoWriteByte(0x2E, 0x12);
             SuperIoWriteByte(0x2F, value);
-        }
-
-        public byte ReadByte4E4F(ushort port)
-        {
-            SuperIoWriteByte(0x4E, 0x11);
-            SuperIoWriteByte(0x4F, (byte)((port >> 8) & 0xFF));
-            SuperIoWriteByte(0x4E, 0x10);
-            SuperIoWriteByte(0x4F, (byte)(port & 0xFF));
-            SuperIoWriteByte(0x4E, 0x12);
-            return SuperIoReadByte(0x4F);
-        }
-
-        public ushort ReadWord4E4F(ushort port)
-        {
-            byte high = ReadByte4E4F(port);
-            byte low = ReadByte4E4F((ushort)(port + 1));
-            return (ushort)((high << 8) | low);
-        }
-
-        public void WriteByte4E4F(ushort port, byte value)
-        {
-            SuperIoWriteByte(0x4E, 0x11);
-            SuperIoWriteByte(0x4F, (byte)((port >> 8) & 0xFF));
-            SuperIoWriteByte(0x4E, 0x10);
-            SuperIoWriteByte(0x4F, (byte)(port & 0xFF));
-            SuperIoWriteByte(0x4E, 0x12);
-            SuperIoWriteByte(0x4F, value);
         }
 
         public byte SuperIoReadByte(byte register)
