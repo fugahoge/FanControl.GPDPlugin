@@ -5,11 +5,8 @@ namespace FanControl.GPDPlugin
 {
     public class EcRam
     {
-        private static readonly MethodInfo LoadModuleFromResourceMethod = typeof(PawnIo).GetMethod("LoadModuleFromResource", BindingFlags.NonPublic | BindingFlags.Static)
-            ?? throw new InvalidOperationException("PawnIo.LoadModuleFromResource method not found.");
-        private readonly PawnIo _pawnIo = LoadModuleFromResourceMethod
-            .Invoke(null, [typeof(PawnIo).Assembly, $"{nameof(LibreHardwareMonitor)}.Resources.PawnIo.LpcIO.bin"]) as PawnIo
-            ?? throw new InvalidOperationException("PawnIo initialization failed.");
+        private readonly PawnIo _pawnIo = typeof(PawnIo).GetMethod("LoadModuleFromResource", BindingFlags.NonPublic | BindingFlags.Static)
+            .Invoke(null, [typeof(PawnIo).Assembly, $"{nameof(LibreHardwareMonitor)}.Resources.PawnIO.LpcIO.bin"]) as PawnIo;
         public void Close() => _pawnIo.Close();
 
         public void SelectSlot(int slot)

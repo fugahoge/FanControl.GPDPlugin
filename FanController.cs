@@ -122,37 +122,22 @@ namespace FanControl.GPDPlugin
             return (byte)Math.Clamp(ec, 1, pwmMax);
         }
 
-        private bool Uses4E4F => Board.Board is DeviceKind.Duo or DeviceKind.WinMax2;
-
-        private byte EcReadByte(ushort address) => Uses4E4F ? _ec.ReadByte4E4F(address) : _ec.ReadByte2E2F(address);
-
-        private void EcWriteByte(ushort address, byte value)
-        {
-            if (Uses4E4F)
-            {
-                _ec.WriteByte4E4F(address, value);
-                return;
-            }
-
-            _ec.WriteByte2E2F(address, value);
-        }
-
         private void GenericWritePwm(float hostVal)
         {
             byte ecVal = CastPwmRangeToEc(hostVal, Board.PwmMax);
-            EcWriteByte(Board.PwmWrite, ecVal);
+            _ec.WriteByte(Board.PwmWrite, ecVal);
         }
 
         private void DuoWritePwm(float hostVal)
         {
             byte ecVal = CastPwmRangeToEc(hostVal, Board.PwmMax);
-            EcWriteByte(Board.PwmWrite, ecVal);
-            EcWriteByte((ushort)(Board.PwmWrite + 1), ecVal);
+            _ec.WriteByte(Board.PwmWrite, ecVal);
+            _ec.WriteByte((ushort)(Board.PwmWrite + 1), ecVal);
         }
 
         private float Wm2ReadPwm()
         {
-            byte ecVal = EcReadByte(Board.PwmWrite);
+            byte ecVal = _ec.ReadByte(Board.PwmWrite);
             float host = (float)Math.Round((ecVal - 1) * 100f / (Board.PwmMax - 1), MidpointRounding.AwayFromZero);
             return Math.Clamp(host, 0, 100f);
         }
@@ -168,7 +153,7 @@ namespace FanControl.GPDPlugin
                     GenericWritePwm(Value ?? 100f);
                     break;
                 case FanPwmEnable.Automatic:
-                    EcWriteByte(Board.PwmWrite, 0);
+                    _ec.WriteByte(Board.PwmWrite, 0);
                     break;
             }
         }
@@ -184,7 +169,7 @@ namespace FanControl.GPDPlugin
                     DuoWritePwm(Value ?? 100f);
                     break;
                 case FanPwmEnable.Automatic:
-                    EcWriteByte(Board.PwmWrite, 0);
+                    _ec.WriteByte(Board.PwmWrite, 0);
                     break;
             }
         }
@@ -195,14 +180,14 @@ namespace FanControl.GPDPlugin
             {
                 case FanPwmEnable.Disable:
                     GenericWritePwm(100f);
-                    EcWriteByte(Board.ManualControlEnable, 1);
+                    _ec.WriteByte(Board.ManualControlEnable, 1);
                     break;
                 case FanPwmEnable.Manual:
                     GenericWritePwm(Value ?? 100f);
-                    EcWriteByte(Board.ManualControlEnable, 1);
+                    _ec.WriteByte(Board.ManualControlEnable, 1);
                     break;
                 case FanPwmEnable.Automatic:
-                    EcWriteByte(Board.ManualControlEnable, 0);
+                    _ec.WriteByte(Board.ManualControlEnable, 0);
                     break;
             }
         }

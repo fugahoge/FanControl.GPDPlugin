@@ -53,11 +53,9 @@ namespace FanControl.GPDPlugin
             }
         }
 
-        private bool Uses4E4F => Board.Board is DeviceKind.Duo or DeviceKind.WinMax2;
-
         private int GenericReadRpm()
         {
-            return Uses4E4F ? _ec.ReadWord4E4F(Board.RpmRead) : _ec.ReadWord2E2F(Board.RpmRead);
+            return _ec.ReadWord(Board.RpmRead);
         }
 
         private int Win4ReadRpm()
@@ -82,8 +80,8 @@ namespace FanControl.GPDPlugin
         {
             for (ushort offset = GpdPwmCtrOffset; offset <= GpdPwmCtrOffset + 2; offset++)
             {
-                byte cur = _ec.ReadByte4E4F(offset);
-                if (cur != 0xB8) _ec.WriteByte4E4F(offset, 0xB8);
+                byte cur = _ec.ReadByte(offset);
+                if (cur != 0xB8) _ec.WriteByte(offset, 0xB8);
             }
             return GenericReadRpm();
         }
